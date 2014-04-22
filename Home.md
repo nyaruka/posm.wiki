@@ -1,12 +1,15 @@
-# Ubuntu 12.04 setup
-
-## Adding extra repositories
-
-* `add-apt-repository ppa:ubuntugis/ubuntugis-unstable`
+# Ubuntu 14.04 setup
 
 ## Installing base packages
 
-* `apt-get install git tig gdal-bin libgdal-dev python-dev python-virtualenv build-essential libyaml-dev libspatialindex-dev`
+* `apt-get install git tig gdal-bin libgdal-dev python-dev python-virtualenv build-essential libyaml-dev libspatialindex-dev postgresql-9.3-postgis-2.1`
+
+## Configure PostgreSQL
+
+* in file `/etc/postgresql/9.3/main/postgresql.conf` update:
+  * `shared_buffers = 512MB`, `temp_buffers = 16MB`, `work_mem = 32MB`, `maintenance_work_mem = 128MB`, `effective_cache_size = 1024MB`, `checkpoint_segments = 16`, `wal_buffers = 16MB`, `checkpoint_segments = 32`, `checkpoint_completion_target = 0.3`, `random_page_cost = 1.1 #AWS specific`
+* as *postgres* user create `ubuntu` superuser
+  * `createuser -s ubuntu`
 
 ## Service setup
 
@@ -18,6 +21,11 @@
     * `pip install --no-install GDAL==1.10.0 && cd ~/posm_env/build/GDAL/ && python setup.py build_ext --include-dirs=/usr/include/gdal && pip install --no-download GDAL && cd -`
 
 ## Service configuration
+
+* create database and install extensions
+  * `createdb posm`
+  * `psql -c 'create extension postgis;' posm`
+  * `psql -c 'create extension postgis_topology;' posm`
 
 * in `posm/extractor` directory copy template YAML configuration files: `cp admin_mapping.yaml.tmpl admin_mapping.yaml && cp settings.yaml.tmpl settings.yaml`
 * configure `osm_data_file` and set memory to `'100'`
