@@ -1,8 +1,18 @@
 # Ubuntu 14.04 setup
 
+## Add additional software repositories
+
+* create a file `/etc/apt/sources.list.d/nginx.list`:
+```
+deb http://nginx.org/packages/ubuntu/ codename nginx
+deb-src http://nginx.org/packages/ubuntu/ codename nginx
+```
+* `curl http://nginx.org/keys/nginx_signing.key | apt-key add -`
+* `apt-get update`
+
 ## Installing base packages
 
-* `apt-get install git tig gdal-bin libgdal-dev python-dev python-virtualenv build-essential libyaml-dev libspatialindex-dev postgresql-9.3-postgis-2.1`
+* `apt-get install git tig gdal-bin libgdal-dev python-dev python-virtualenv build-essential libyaml-dev libspatialindex-dev postgresql-9.3-postgis-2.1 nginx uwsgi uwsgi-plugin-python`
 
 ## Configure PostgreSQL
 
