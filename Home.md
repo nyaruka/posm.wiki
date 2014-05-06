@@ -21,7 +21,7 @@ deb-src http://nginx.org/packages/ubuntu/ codename nginx
 * as *postgres* user create `ubuntu` superuser
   * `createuser -s ubuntu`
 
-## Service setup
+# Service setup
 
 * clone git repository
 * initialize python virtual environment `virtualenv ~/posm_env`
@@ -80,3 +80,34 @@ deb-src http://nginx.org/packages/ubuntu/ codename nginx
   * `python generate_geojson.py --all --rm`
 * to extract one or more specific countries, you can specify them on the command line
   * `python generate_geojson.py 88210 87565 --rm`
+
+# Final remarks
+
+* extraction and simplification process depends only on the initial OSM dataset
+* the database will be flushed/purged on every process run
+* the extraction and simplification process is CPU bound and it can take quite some time
+
+* on a modern i7 laptop (16Gb of RAM), using tolerance of **0.01** of a degree for prepared Africa dataset:
+  * _prepared dataset_ in this context is a stripped down OSM dataset which contains only *admin_level* features
+  * export.py ~ 3min
+  * hierarchical topology simplification:
+    * geometry deconstruction ~ 80 sec
+    * topology creation ~ 1h 50 min
+    * geometry simplification ~ 2h 20min
+  * generate_geojson.py ~ 2min
+
+* on a modern i7 laptop (16Gb of RAM), using tolerance of **0.1** of a degree for prepared Africa dataset:  
+  * export.py ~ 3min
+  * hierarchical topology simplification:
+    * geometry deconstruction ~ 80 sec
+    * topology creation ~ 1h 50 min
+    * geometry simplification ~ ???
+  * generate_geojson.py ~ ???
+
+* on AWS instance provided by Nyaruka, using tolerance of **0.01** of a degree for prepared World dataset:
+  * export.py ~ 50min
+  * hierarchical topology simplification:
+    * geometry deconstruction ~ 1h 30m
+    * topology creation ~ 78h 40 min
+    * geometry simplification ~ more then 9 days (still running)
+  * generate_geojson.py ~ ???
