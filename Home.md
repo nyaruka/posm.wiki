@@ -101,8 +101,8 @@ deb-src http://nginx.org/packages/ubuntu/ codename nginx
   * hierarchical topology simplification:
     * geometry deconstruction ~ 80 sec
     * topology creation ~ 1h 50 min
-    * geometry simplification ~ ???
-  * generate_geojson.py ~ ???
+    * geometry simplification ~ 1h 30min
+  * generate_geojson.py ~ 2 min
 
 * on AWS instance provided by Nyaruka, using tolerance of **0.01** of a degree for prepared World dataset:
   * export.py ~ 50min
