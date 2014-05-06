@@ -30,14 +30,53 @@ deb-src http://nginx.org/packages/ubuntu/ codename nginx
   * ubuntu specific fix to install GDAL in the virtual_env
     * `pip install --no-install GDAL==1.10.0 && cd ~/posm_env/build/GDAL/ && python setup.py build_ext --include-dirs=/usr/include/gdal && pip install --no-download GDAL && cd -`
 
-## Service configuration
+## Extract configuration
 
-* create database and install extensions
+* create database and install extensions:
   * `createdb posm`
   * `psql -c 'create extension postgis;' posm`
   * `psql -c 'create extension postgis_topology;' posm`
+* create plpgsql functions:
+  * `psql -f extractor/postgis_sql/proc_functions.sql posm`
 
-* in `posm/extractor` directory copy template YAML configuration files: `cp admin_mapping.yaml.tmpl admin_mapping.yaml && cp settings.yaml.tmpl settings.yaml`
-* configure `osm_data_file` and set memory to `'100'`
-  * due to OSM data size (~500mb), script requires ~3Gb of memory to store temporary OSM data, additionally it will require 1.5Gb of memory for the actual Python processing
-  * as the server has 3.7Gb, we can limit memory usage to 100Mb which will force the script to store temporary OSM data on the disk
+* in `posm/extractor` directory copy template YAML configuration files: `cp admin_mapping.yaml.tmpl admin_mapping.yaml && cp settings.yaml.tmpl settings.yaml && cp admin_level_0.txt.tmpl admin_level_0.txt && cp admin_level_1.txt.tmpl admin_level_1.txt && cp admin_level_2.txt.tmpl admin_level_2.txt`
+* in *settings.yaml* set:
+  * `osm_data_file` to an OSM data source file (*.pbf)
+  * `memory_limit` to `'1'` for AWS
+    * due to OSM data size (~500mb), script requires ~3Gb of memory to store temporary OSM data, additionally it will require 1.5Gb of memory for the actual Python processing
+    * as the server has 3.7Gb, we can limit memory usage to 1Mb which will force the script to store temporary OSM data on the disk
+    * if you have a lot of memory as a rule of thumb, you can set it to 3 times the size of the OSM .pbf dataset
+    * also check the `debug_file` file for any messages like 'Not enough memory for temporary storage, ...' and increase memory limit if needed
+  * `postgis` to your postgis database identifier, i.e. `"PG:dbname=posm"`, omitting other parameters 
+
+
+## Running the extraction
+
+* to extract admin_levels from the OSM dataset and import them to postgis database, run:
+  * `python extract.py`
+* after the extract finishes the current directory will contain 6 new files, named `admin_[0,1,2]_[new|missing].txt`
+  * files are used to facilitate manual change tracking, files suffixed `new` will contain all the new *osm_id* records which are not present in base `admin_level_[0,1,2].txt` files, similarly files suffixed `missing` will contain *osm_id* records which were present in base files but now missing from the new OSM dataset
+  * if you want to track changes base files need to be manually updated, however, base files are only useful when working with OSM data that covers the same area
+
+## Hierarchical Topological simplification
+
+* the simplification workflow consists of:
+  * *geometry deconstruction* - a process which will combine all admin_level geometries and create an *all_geom* table that contains non overlapping geometries which are later used to create higher level topo geometries
+    * in a perfect dataset we would use *admin_level_2* as a base topo geometry data and create admin_level_1 and admin_level_0
+    * in the real world, we need to fill in holes in admin_level_2 by using higher level geometries to later create higher level topo geometries
+  * *topology creation* - a process that creates base_level and higher topo geometries, it uses data from the *all_geom*
+  * *geometry simplification* - creates *simple_admin_[0,1,2]* tables that contain topologically simplified geometries, uses a *tolearance* parameter - minimal distance between two nodes in decimal degrees
+* the final results are *simple_admin_[0,1,2]_view* database views that have osm_id attribute, admin_level relationships, natural and simplified geometries 
+* to run topological simplification process in the database, simply execute:
+  * `psql -f postgis_sql/simplify_admin_workflow.sql`
+  * bare in mind that the only two parameters which can be manually changed are:
+    * `fill_holes BOOLEAN DEFAULT 't'` for `deconstruct_geometry()` function - setting it to false will assume that we have perfect data that has no holes
+    * `tolerance float DEFAULT 0.1 of a degree` for `create_simple_geoms()` function
+      * if the Earth circumference is ~40000km then 1 degree ~ 111km, 0.1 of a degree ~ 11km, 0.01 of a degree ~ 1km
+
+## GeoJSON extraction
+
+* to extract natural and simplified geometries from the database to a ZIP file (created in the current working directory) with geoJSON files run:
+  * `python generate_geojson.py --all --rm`
+* to extract one or more specific countries, you can specify them on the command line
+  * `python generate_geojson.py 88210 87565 --rm`
