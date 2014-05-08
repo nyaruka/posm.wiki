@@ -12,7 +12,7 @@ deb-src http://nginx.org/packages/ubuntu/ codename nginx
 
 ## Installing base packages
 
-* `apt-get install git tig gdal-bin libgdal-dev python-dev python-virtualenv build-essential libyaml-dev libspatialindex-dev postgresql-9.3-postgis-2.1 nginx uwsgi uwsgi-plugin-python`
+* `apt-get install git tig gdal-bin libgdal-dev python-dev python-virtualenv build-essential libyaml-dev libspatialindex-dev postgresql-9.3-postgis-2.1 nginx uwsgi uwsgi-plugin-python zip`
 
 ## Configure PostgreSQL
 
@@ -64,14 +64,14 @@ deb-src http://nginx.org/packages/ubuntu/ codename nginx
   * *geometry deconstruction* - a process which will combine all admin_level geometries and create an *all_geom* table that contains non overlapping geometries which are later used to create higher level topo geometries
     * in a perfect dataset we would use *admin_level_2* as a base topo geometry data and create admin_level_1 and admin_level_0
     * in the real world, we need to fill in holes in admin_level_2 by using higher level geometries to later create higher level topo geometries
-  * *topology creation* - a process that creates base_level and higher topo geometries, it uses data from the *all_geom*
-  * *geometry simplification* - creates *simple_admin_[0,1,2]* tables that contain topologically simplified geometries, uses a *tolearance* parameter - minimal distance between two nodes in decimal degrees
-* the final results are *simple_admin_[0,1,2]_view* database views that have osm_id attribute, admin_level relationships, natural and simplified geometries 
+  * *topology creation* - a process that creates base_level topo geometrie, it uses data from the *all_geom*
+  * *geometry simplification* - creates *simple_admin_[0,1,2]* tables that contain topologically simplified geometries, uses a *tolearance* parameter - maximum distance between original and simplified line in decimal degrees (https://en.wikipedia.org/wiki/Ramer%E2%80%93Douglas%E2%80%93Peucker_algorithm#Algorithm)
+* the final results are *simple_admin_[0,1,2]_view* database views that have osm_id attribute, admin_level relationships, feature name, natural and simplified geometries 
 * to run topological simplification process in the database, simply execute:
   * `psql -f postgis_sql/simplify_admin_workflow.sql`
   * bare in mind that the only two parameters which can be manually changed are:
-    * `fill_holes BOOLEAN DEFAULT 't'` for `deconstruct_geometry()` function - setting it to false will assume that we have perfect data that has no holes
-    * `tolerance float DEFAULT 0.1 of a degree` for `create_simple_geoms()` function
+    * `fill_holes BOOLEAN DEFAULT 't'` for `deconstruct_geometry()` function - setting it to false will assume that we have perfect data that has no holes and bad geometries, OSM is not a perfect dataset, so we must fill in missing data
+    * `tolerance float DEFAULT 0.01 of a degree` for `simplify_dissolve()` function
       * if the Earth circumference is ~40000km then 1 degree ~ 111km, 0.1 of a degree ~ 11km, 0.01 of a degree ~ 1km
 
 ## GeoJSON extraction
@@ -93,7 +93,7 @@ deb-src http://nginx.org/packages/ubuntu/ codename nginx
   * hierarchical topology simplification:
     * geometry deconstruction ~ 80 sec
     * topology creation ~ 1h 50 min
-    * geometry simplification ~ 2h 20min
+    * geometry simplification ~ 30 sec
   * generate_geojson.py ~ 2min
 
 * on a modern i7 laptop (16Gb of RAM), using tolerance of **0.1** of a degree for prepared Africa dataset:  
@@ -101,7 +101,7 @@ deb-src http://nginx.org/packages/ubuntu/ codename nginx
   * hierarchical topology simplification:
     * geometry deconstruction ~ 80 sec
     * topology creation ~ 1h 50 min
-    * geometry simplification ~ 1h 30min
+    * geometry simplification ~ 20 sec
   * generate_geojson.py ~ 2 min
 
 * on AWS instance provided by Nyaruka, using tolerance of **0.01** of a degree for prepared World dataset:
@@ -109,5 +109,5 @@ deb-src http://nginx.org/packages/ubuntu/ codename nginx
   * hierarchical topology simplification:
     * geometry deconstruction ~ 1h 30m
     * topology creation ~ 78h 40 min
-    * geometry simplification ~ more then 9 days (still running)
-  * generate_geojson.py ~ ???
+    * geometry simplification ~ 6 minutes
+  * generate_geojson.py ~ 5 min
