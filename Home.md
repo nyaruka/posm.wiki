@@ -21,6 +21,19 @@ deb-src http://nginx.org/packages/ubuntu/ codename nginx
 * as *postgres* user create `ubuntu` superuser
   * `createuser -s ubuntu`
 
+# Auto-update planet.osm dataset
+
+## Prerequisites
+
+* create planet.osm directory: `mkdir planet.osm && cd planet.osm`
+* download planet.osm dataset: `wget -c http://ftp5.gwdg.de/pub/misc/openstreetmap/planet.openstreetmap.org/pbf/planet-latest.osm.pbf`
+* download and compile osm data utilities:
+  * `wget -O - http://m.m.i24.cc/osmconvert.c | cc -x c - -lz -O3 -o osmconvert`
+  * `wget -O - http://m.m.i24.cc/osmupdate.c | cc -x c - -o osmupdate`
+  * `wget -O - http://m.m.i24.cc/osmfilter.c |cc -x c - -O3 -o osmfilter`
+* convert planet.osm to the o5m format (required for other utilites)
+  * `./osmconvert planet-latest.osm.pbf -o=planet-latest.osm.o5m`
+
 # Service setup
 
 * clone git repository
