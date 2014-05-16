@@ -30,9 +30,17 @@ deb-src http://nginx.org/packages/ubuntu/ codename nginx
 * download and compile osm data utilities:
   * `wget -O - http://m.m.i24.cc/osmconvert.c | cc -x c - -lz -O3 -o osmconvert`
   * `wget -O - http://m.m.i24.cc/osmupdate.c | cc -x c - -o osmupdate`
-  * `wget -O - http://m.m.i24.cc/osmfilter.c |cc -x c - -O3 -o osmfilter`
+  * `wget -O - http://m.m.i24.cc/osmfilter.c | cc -x c - -O3 -o osmfilter`
 * convert planet.osm to the o5m format (required for other utilites)
   * `./osmconvert planet-latest.osm.pbf -o=planet-latest.osm.o5m`
+* update planet-latest.osm.o5m
+  * `./osmupdate -v planet-latest.osm.o5m new.planet-latest.osm.o5m`
+* clean up
+  * `rm planet-latest.osm.pbf && mv new.planet-latest.osm.o5m planet-latest.osm.o5m`
+* extract admin_levels
+  * `./osmfilter planet-latest.osm.o5m --keep=admin_level -o=admin_level.o5m`
+* convert to the PBF format
+  * `./osmconvert admin_level.o5m -o=admin_level.pbf`
 
 # Service setup
 
