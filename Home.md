@@ -38,9 +38,16 @@ deb-src http://nginx.org/packages/ubuntu/ codename nginx
 * clean up
   * `rm planet-latest.osm.pbf && mv new.planet-latest.osm.o5m planet-latest.osm.o5m`
 * extract admin_levels
-  * `./osmfilter planet-latest.osm.o5m --keep=admin_level -o=admin_level.o5m`
+  * `./osmfilter planet-latest.osm.o5m --keep=admin_level -o=admin_levels.o5m`
 * convert to the PBF format
-  * `./osmconvert admin_level.o5m -o=admin_level.pbf`
+  * `./osmconvert admin_levels.o5m -o=admin_levels.pbf`
+
+## Running auto-update script
+
+* in `posm/extractor` directory, copy and update configuration file: `cp auto_update_osm.conf.tmpl auto_update_osm.conf`
+  * configuration is straightforward, just define the directory that has osm data utilities and the planet.osm file 
+* execute auto_update script: `bash auto_update_osm.sh`
+
 
 # Service setup
 
