@@ -70,6 +70,8 @@ deb-src http://nginx.org/packages/ubuntu/ codename nginx
 * in `posm/extractor` directory copy template YAML configuration files: `cp admin_mapping.yaml.tmpl admin_mapping.yaml && cp settings.yaml.tmpl settings.yaml && cp admin_level_0.txt.tmpl admin_level_0.txt && cp admin_level_1.txt.tmpl admin_level_1.txt && cp admin_level_2.txt.tmpl admin_level_2.txt`
 * in *settings.yaml* set:
   * `osm_data_file` to an OSM data source file (*.pbf)
+  * `tempfile_dir` to `'/mnt'`
+    * to use AWS SSD drive to store temporary files we need to allow write permission to ubuntu user `sudo chown ubuntu /mnt/`
   * `memory_limit` to `'1'` for AWS
     * due to OSM data size (~500mb), script requires ~3Gb of memory to store temporary OSM data, additionally it will require 1.5Gb of memory for the actual Python processing
     * as the server has 3.7Gb, we can limit memory usage to 1Mb which will force the script to store temporary OSM data on the disk
