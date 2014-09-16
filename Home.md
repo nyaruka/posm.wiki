@@ -204,3 +204,18 @@ Once you set everything up, you only need to execute step 5, if you want to upda
   * admin_levels are then extracted from the PBF file and inserted to the database
   * in the database, geometry is deconstructed, base topology created and using tolerance parameter of 0.001
   * finally, simplified geometries are exported to the *exported_geojson.zip* archive and *problems.geojson* are available in the current directory
+
+# Scripts and utilities
+
+* `manage.py`
+  * enables automated execution of common POSM tasks
+* `extract.py`
+  * reads *admin_levels.pbf* file, parses geometry and features, and writes parsed features to the database 
+* `extract_all.py`
+  * reads *admin_levels.pbf* file, writes SHP files - admin_level_[1..10]
+* `extract_poly.py`
+  * reads admin_level_0 table from the database, applies buffer and simplification and generated *.poly* file for every row in the table
+* `generate_geojson.py`
+  * exports simplified data from the database in geojson format
+* `prepare_topojson.py`
+  * exports simplified data from the database as geojson and converts it to the topojson (require node.js topojson globally available)
