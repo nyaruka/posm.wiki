@@ -69,7 +69,7 @@ deb-src http://nginx.org/packages/ubuntu/ codename nginx
 
 * in `posm/extractor` directory copy template YAML configuration files: `cp admin_mapping.yaml.tmpl admin_mapping.yaml && cp settings.yaml.tmpl settings.yaml && cp admin_level_0.txt.tmpl admin_level_0.txt && cp admin_level_1.txt.tmpl admin_level_1.txt && cp admin_level_2.txt.tmpl admin_level_2.txt`
 * in *settings.yaml* set:
-  * `osm_data_file` to an OSM data source file (*.pbf)
+  * `osm_data_file` to an admin_level OSM data source file (*.pbf) - final result of the `auto_update_osm.sh` script
   * `tempfile_dir` to `'/mnt'`
     * to use AWS SSD drive to store temporary files we need to allow write permission to ubuntu user `sudo chown ubuntu /mnt/`
   * `memory_limit` to `'1'` for AWS
