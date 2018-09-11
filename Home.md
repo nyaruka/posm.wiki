@@ -205,6 +205,12 @@ Once you set everything up, you only need to execute step 5, if you want to upda
   * in the database, geometry is deconstructed, base topology created and using tolerance parameter of 0.001
   * finally, simplified geometries are exported to the *exported_geojson.zip* archive and *problems.geojson* are available in the current directory
 
+### Importing GADM datasets - Vietnam
+
+1. create *vietnam.settings.yaml*, specify `gadm_source` config with `shp_package` pointing to the downloaded GADM SHP package
+2. create and initialize the database: `python manage.py --settings=vietnam.settings.yaml create_DB`
+3. execute the process: `python manage.py --settings=vietnam.settings.yaml extract_and_simplify_gadm  --tolerance=0.01`
+
 # Scripts and utilities
 
 * `manage.py`
