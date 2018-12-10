@@ -111,6 +111,11 @@ deb-src http://nginx.org/packages/ubuntu/ codename nginx
 * to extract one or more specific countries, you can specify them on the command line
   * `python generate_geojson.py 88210 87565 --rm`
 
+## How to update .poly cut files
+
+* get updated admin_levels.pbf file and copy it to `~/planet`
+* extract .polyfiles: `python extract_poly.py --buffer 0.05 --simplify 0.01 --settings planet.yaml --geojson`
+
 # Final remarks
 
 * extraction and simplification process depends only on the initial OSM dataset
