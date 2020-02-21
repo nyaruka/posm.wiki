@@ -216,6 +216,13 @@ Once you set everything up, you only need to execute step 5, if you want to upda
 2. create and initialize the database: `python manage.py --settings=vietnam.settings.yaml create_DB`
 3. execute the process: `python manage.py --settings=vietnam.settings.yaml extract_and_simplify_gadm  --tolerance=0.01`
 
+### Importing GEOJSON datasets
+
+1. Download admin boundary files from: [https://wambachers-osm.website/boundaries/](https://wambachers-osm.website/boundaries/)
+2. Create yaml file, use `nepal/nepal.yaml` as template, changing `geojson_source` to point to the appropriate files for each level 
+3. create and initialize the database: `python manage.py --settings=nepal.yaml create_DB`
+4. execute the process: `python manage.py --settings=nepal.yaml extract_and_simplify_geojson  --tolerance=0.01`
+
 # Scripts and utilities
 
 * `manage.py`
