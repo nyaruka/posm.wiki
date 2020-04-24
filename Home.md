@@ -223,6 +223,14 @@ Once you set everything up, you only need to execute step 5, if you want to upda
 3. create and initialize the database: `python manage.py --settings=nepal.yaml create_DB`
 4. execute the process: `python manage.py --settings=nepal.yaml extract_and_simplify_geojson  --tolerance=0.01`
 
+### Straight from Overpass
+
+1. Find relation id for country from Open Street Map.
+1. Create yaml file, use `nepal/nepal.yaml` as template
+3. create and initialize the database: `python manage.py --settings=nepal.yaml create_DB`
+4. execute the process: `python manage.py --settings=nepal.yaml extract_and_simplify_overpass [country_relation_id]`
+
+
 # Scripts and utilities
 
 * `manage.py`
